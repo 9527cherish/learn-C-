@@ -32,6 +32,7 @@
           <li><a href="#ptr-ref">指针与引用</a></li>
           <li><a href="#const-static">const / static / inline</a></li>
           <li><a href="#oop">封装、继承、多态</a></li>
+          <li><a href="#strategy">策略模式</a></li>
           <li><a href="#virtual">虚函数与虚表</a></li>
           <li><a href="#copy-control">拷贝控制与 Rule of 3/5/0</a></li>
           <li><a href="#memory-layout">new/delete 与内存布局</a></li>
@@ -210,6 +211,187 @@ private:
                 </tr>
               </tbody>
             </table>
+          </div>
+        </section>
+
+        <section class="section-card" id="strategy">
+          <h2>策略模式：把“怎么做”从“谁来做”里拆出来</h2>
+          <p>
+            策略模式是面试里非常常见的行为型设计模式。它解决的核心问题是：同一个业务目标可能有多种实现算法，如果把这些分支都硬编码在一个类里，
+            往往会导致大量 <code>if-else / switch</code>，后续每新增一种算法都要修改原有类，违反开闭原则。
+          </p>
+          <div class="answer-box">
+            详细定义：策略模式定义一组可互换的算法，把每个算法分别封装起来，并让它们可以在运行时自由切换。上下文对象只依赖抽象策略接口，不依赖具体算法细节，因此“行为可变”，而“调用方式稳定”。
+          </div>
+          <div class="grid-3">
+            <article class="stat-card">
+              <h4>核心思想</h4>
+              <p>把易变化的算法独立出去，用组合代替把所有逻辑塞进同一个类中。</p>
+            </article>
+            <article class="stat-card">
+              <h4>面试关键词</h4>
+              <p>行为型模式、封装算法族、运行时切换、开闭原则、组合优于继承。</p>
+            </article>
+            <article class="stat-card">
+              <h4>常见考法</h4>
+              <p>“什么时候用策略模式”“和简单工厂有什么区别”“为什么它比 if-else 更好扩展”。</p>
+            </article>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>角色</th>
+                  <th>职责</th>
+                  <th>对应到 C++ 中常见写法</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Strategy</td>
+                  <td>定义统一算法接口</td>
+                  <td>抽象基类 + 纯虚函数，或可调用对象 / <code>std::function</code></td>
+                </tr>
+                <tr>
+                  <td>ConcreteStrategy</td>
+                  <td>实现具体算法</td>
+                  <td>如满减、会员折扣、普通价、不同寻路策略</td>
+                </tr>
+                <tr>
+                  <td>Context</td>
+                  <td>持有策略对象并在合适时机调用</td>
+                  <td>如订单结算器、导航器、角色 AI 控制器</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="diagram">
+            <svg viewBox="0 0 920 320" xmlns="http://www.w3.org/2000/svg" aria-label="策略模式结构图">
+              <rect x="350" y="24" width="220" height="82" rx="18" fill="#f7f4ef" stroke="#7a6d5b" />
+              <rect x="60" y="138" width="220" height="120" rx="18" fill="#dff5f1" stroke="#0f766e" />
+              <rect x="350" y="138" width="220" height="120" rx="18" fill="#fff1de" stroke="#b45309" />
+              <rect x="640" y="138" width="220" height="120" rx="18" fill="#fff7ea" stroke="#b45309" />
+              <text x="460" y="56" text-anchor="middle" font-size="22" fill="#444">Context</text>
+              <text x="460" y="84" text-anchor="middle" font-size="14" fill="#444">持有 Strategy* / unique_ptr</text>
+              <text x="170" y="176" text-anchor="middle" font-size="22" fill="#164e48">Strategy</text>
+              <text x="170" y="205" text-anchor="middle" font-size="15" fill="#164e48">virtual execute() = 0</text>
+              <text x="170" y="232" text-anchor="middle" font-size="14" fill="#164e48">统一算法接口</text>
+              <text x="460" y="176" text-anchor="middle" font-size="20" fill="#8a4b0f">ConcreteStrategyA</text>
+              <text x="460" y="205" text-anchor="middle" font-size="15" fill="#8a4b0f">满减 / AggressiveAI</text>
+              <text x="460" y="232" text-anchor="middle" font-size="14" fill="#8a4b0f">具体算法 A</text>
+              <text x="750" y="176" text-anchor="middle" font-size="20" fill="#8a4b0f">ConcreteStrategyB</text>
+              <text x="750" y="205" text-anchor="middle" font-size="15" fill="#8a4b0f">会员价 / DefensiveAI</text>
+              <text x="750" y="232" text-anchor="middle" font-size="14" fill="#8a4b0f">具体算法 B</text>
+              <path d="M460 106 V138" stroke="#7a6d5b" stroke-width="4" marker-end="url(#arrow5)" />
+              <path d="M280 198 H350" stroke="#0f766e" stroke-width="4" marker-end="url(#arrow5)" />
+              <path d="M570 198 H640" stroke="#b45309" stroke-width="4" marker-end="url(#arrow5)" />
+              <defs>
+                <marker id="arrow5" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto">
+                  <path d="M0 0 L12 6 L0 12 Z" fill="#36454f" />
+                </marker>
+              </defs>
+              <text x="460" y="292" text-anchor="middle" font-size="16" fill="#5f6b73">客户端把不同策略注入给 Context，Context 不关心算法细节，只负责调度调用</text>
+            </svg>
+            <div class="caption">策略模式把“变化的算法”隔离在具体策略里，让上下文只依赖稳定接口。新增算法时通常新增类，而不是修改旧分支。</div>
+          </div>
+          <div class="grid-2">
+            <article class="compare-card">
+              <h4>适用场景</h4>
+              <ul>
+                <li>同一任务存在多套可切换算法，如折扣计算、排序规则、路由选择、角色行为。</li>
+                <li>原代码里出现大量根据类型或状态分支的 <code>if-else</code>。</li>
+                <li>希望新增算法时尽量不改已有主流程代码。</li>
+              </ul>
+            </article>
+            <article class="compare-card">
+              <h4>优缺点</h4>
+              <ul>
+                <li>优点：扩展性好、分支逻辑更清晰、便于单元测试、支持运行时切换。</li>
+                <li>缺点：类数量会增多，若策略很简单，过度抽象反而会让代码变重。</li>
+                <li>一个高频追问是：客户端必须知道有哪些策略可选，因此要配合工厂或配置系统统一创建。</li>
+              </ul>
+            </article>
+          </div>
+          <p>
+            一个非常典型的 C++ 例子是“电商结算”。订单总价的计算目标不变，但不同用户或活动对应不同折扣算法。
+            如果把普通价、会员价、满减价都写进 <code>OrderContext</code>，每新增活动都得改原类；改成策略模式后，结算器只负责调用当前策略。
+          </p>
+          <pre><code class="language-cpp">#include &lt;iostream&gt;
+#include &lt;memory&gt;
+
+class PricingStrategy {
+public:
+    virtual ~PricingStrategy() = default;
+    virtual double calc(double origin_price) const = 0;
+};
+
+class NormalPricing : public PricingStrategy {
+public:
+    double calc(double origin_price) const override {
+        return origin_price;
+    }
+};
+
+class MemberPricing : public PricingStrategy {
+public:
+    double calc(double origin_price) const override {
+        return origin_price * 0.85;
+    }
+};
+
+class FullReductionPricing : public PricingStrategy {
+public:
+    double calc(double origin_price) const override {
+        return origin_price >= 300.0 ? origin_price - 40.0 : origin_price;
+    }
+};
+
+class CheckoutContext {
+public:
+    explicit CheckoutContext(std::unique_ptr&lt;PricingStrategy&gt; strategy)
+        : strategy_(std::move(strategy)) {}
+
+    void set_strategy(std::unique_ptr&lt;PricingStrategy&gt; strategy) {
+        strategy_ = std::move(strategy);
+    }
+
+    double checkout(double origin_price) const {
+        return strategy_-&gt;calc(origin_price);
+    }
+
+private:
+    std::unique_ptr&lt;PricingStrategy&gt; strategy_;
+};
+
+int main() {
+    CheckoutContext ctx(std::make_unique&lt;NormalPricing&gt;());
+    std::cout &lt;&lt; ctx.checkout(320.0) &lt;&lt; "\n";  // 320
+
+    ctx.set_strategy(std::make_unique&lt;MemberPricing&gt;());
+    std::cout &lt;&lt; ctx.checkout(320.0) &lt;&lt; "\n";  // 272
+
+    ctx.set_strategy(std::make_unique&lt;FullReductionPricing&gt;());
+    std::cout &lt;&lt; ctx.checkout(320.0) &lt;&lt; "\n";  // 280
+}</code></pre>
+          <div class="note">
+            这个实现里 <code>CheckoutContext</code> 不知道“会员价怎么算”“满减怎么算”，它只知道自己持有一个 <code>PricingStrategy</code>。
+            这正是策略模式的价值所在：高层流程稳定，算法细节可替换。
+          </div>
+          <div class="grid-2">
+            <article class="topic-card">
+              <h4>实例 1：游戏 AI</h4>
+              <p>敌人对象可以注入激进、保守、逃跑等不同策略。角色本身不需要知道每种 AI 的细节，只在当前状态下调用行为接口。</p>
+            </article>
+            <article class="topic-card">
+              <h4>实例 2：排序与过滤</h4>
+              <p>日志系统、排行榜、推荐系统里，经常需要根据配置切换排序策略或过滤策略。策略模式能让切换逻辑比硬编码分支更整洁。</p>
+            </article>
+          </div>
+          <div class="warning">
+            面试里一个容易说浅的点是“策略模式就是多态”。更完整的表述应该是：它不仅使用多态，更重要的是把一组可替换算法从上下文中解耦出来，让行为变化被封装和组合。
+          </div>
+          <div class="answer-box">
+            面试回答模板：策略模式属于行为型模式，它把一组算法封装成独立策略类，并通过统一接口对外提供能力。上下文依赖抽象策略而不是具体实现，因此可以在运行时切换算法。典型场景包括折扣计算、支付方式、路径规划、角色 AI 等。它的优点是消除复杂分支、符合开闭原则、便于测试；缺点是类会变多，简单场景下可能显得过度设计。
           </div>
         </section>
 
